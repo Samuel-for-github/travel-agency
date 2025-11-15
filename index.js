@@ -11,9 +11,9 @@ app.use(bodyParser.json());
 
 const db = mysql.createConnection({
     host: "127.0.0.1",
-    port: 3307,          // Docker MySQL 5.7 port
+    port: 3306,          // Docker MySQL 5.7 port
     user: "root",
-    password: "12345",
+    password: "root",
 });
 
 
