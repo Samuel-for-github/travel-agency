@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="UTF-8">
+        <title>Trips - Travel Agency</title>
+    <style>
+        body{font-family:Arial;background:#f5f5f5;padding:20px}
+        h1{margin-bottom:20px}
+        table{border-collapse:collapse;width:100%;background:#fff}
+        th,td{padding:10px;border:1px solid #ddd}
+        th{background:#eee}
+        input{padding:6px;margin-right:8px}
+        button{padding:6px 10px;cursor:pointer}
+        .edit-btn{background:#ffb300;color:white;border:none}
+        .delete-btn{background:#d9534f;color:white;border:none}
+    </style>
+</head>
+<body>
+
+<h1>✈️ Packages Management</h1>
+
+<!-- Create / Edit Trip -->
+<div>
+    <input id="title" placeholder="Place Name">
+    <input id="destination" placeholder="Destination">
+    <input id="price" placeholder="Price" type="number">
+
+    <button id="addBtn" onclick="createTrip()">Add Trip</button>
+    <button id="updateBtn" onclick="updateTrip()" style="display:none;">Save Changes</button>
+    <button id="cancelBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+</div>
+
+<br>
+
+<!-- Trips Table -->
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Place</th>
+        <th>Destination</th>
+        <th>Price</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody id="tripBody"></tbody>
+</table>
+
+<script>
+    const API = "http://localhost:3000";
+    let editingId = null;
+
+    async function loadTrips() {
+        const res = await fetch(API + "/trips");
+        const data = await res.json();
+
+        document.getElementById("tripBody").innerHTML = data.map(t => `
+            <tr>
+                <td>${t.id}</td>
+                <td>${t.title}</td>
+                <td>${t.destination}</td>
+                <td>${t.price}</td>
+                <td>
+                    <button class="edit-btn" onclick="startEdit(${t.id}, '${t.title}', '${t.destination}', ${t.price})">Edit</button>
+                    <button class="delete-btn" onclick="deleteTrip(${t.id})">Delete</button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    async function createTrip() {
+        const title = document.getElementById("title").value;
+        const destination = document.getElementById("destination").value;
+        const price = document.getElementById("price").value;
+
+        await fetch(API + "/trips", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, destination, price })
+        });
+
+        loadTrips();
+        clearForm();
+    }
+
+    async function deleteTrip(id) {
+        await fetch(API + "/trips/" + id, { method: "DELETE" });
+        loadTrips();
+    }
+
+    function startEdit(id, title, destination, price) {
+        editingId = id;
+
+        document.getElementById("title").value = title;
+        document.getElementById("destination").value = destination;
+        document.getElementById("price").value = price;
+
+        // Switch buttons
+        document.getElementById("addBtn").style.display = "none";
+        document.getElementById("updateBtn").style.display = "inline-block";
+        document.getElementById("cancelBtn").style.display = "inline-block";
+    }
+
+    async function updateTrip() {
+        const title = document.getElementById("title").value;
+        const destination = document.getElementById("destination").value;
+        const price = document.getElementById("price").value;
+
+        await fetch(API + "/trips/" + editingId, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, destination, price })
+        });
+
+        loadTrips();
+        cancelEdit();
+    }
+
+    function cancelEdit() {
+        editingId = null;
+
+        clearForm();
+
+        document.getElementById("addBtn").style.display = "inline-block";
+        document.getElementById("updateBtn").style.display = "none";
+        document.getElementById("cancelBtn").style.display = "none";
+    }
+
+    function clearForm() {
+        document.getElementById("title").value = "";
+        document.getElementById("destination").value = "";
+        document.getElementById("price").value = "";
+    }
+
+    loadTrips();
+</script>
+
+</body>
+</html>
+</title>
+</head>
+<body>
+
+</body>
+</html>
